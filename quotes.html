@@ -119,6 +119,12 @@ main{max-width:1180px;margin:0 auto;padding:26px 28px 60px;}
 .mq-table{width:100%;border-collapse:collapse;font-size:0.82rem;}
 .mq-table th{background:var(--lav);text-align:left;padding:9px 12px;font-size:0.66rem;letter-spacing:0.06em;text-transform:uppercase;}
 .mq-table td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:middle;}
+.mq-table th.num .mq-sort{justify-content:flex-end;}
+.mq-sort{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;font-weight:700;cursor:pointer;white-space:nowrap;}
+.mq-sort .ind{font-size:0.6rem;opacity:0.35;}
+.mq-sort:hover .ind,.mq-sort.on .ind{opacity:1;}
+.mq-sort:hover{color:var(--lav3);}
+.mq-sort:focus-visible{outline:2px solid var(--lav3);outline-offset:2px;border-radius:4px;}
 .co-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--text);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--lav2);text-underline-offset:3px;}
 .co-link:hover,.co-link:focus-visible{color:var(--lav3);text-decoration-color:var(--lav3);}
 .mq-table tr:hover td{background:#faf8ff;}
@@ -1341,6 +1347,35 @@ function startQuoteFor(name) {
 // ════════════════════════════════════════════════════════════════════════════
 let mqStatus = 'open';   // status filter chip: open | <status id> | all
 const lastActivity = x => Math.max(x.edited_at || 0, x.status_at || 0);
+// Column sorting (click a header; click again to reverse). Default: newest quote first.
+const MQ_COLS = [
+  {key: 'number',  label: 'Quote no',        get: x => x.number || '', first: 1},
+  {key: 'date',    label: 'Date',            get: x => x.quote_date || '', first: -1},
+  {key: 'company', label: 'Customer',        get: x => (x.company || '').toLowerCase(), first: 1},
+  {key: 'items',   label: 'Items',           get: x => (x.items || []).join(', ').toLowerCase(), first: 1},
+  {key: 'total',   label: 'Total (inc GST)', get: x => Number(x.total_inc) || 0, first: -1, num: true},
+  {key: 'by',      label: 'Prepared by',     get: x => (memberName(x.prepared_by) || '').toLowerCase(), first: 1},
+  {key: 'status',  label: 'Status',          get: x => STATUSES.findIndex(s => s.id === x.status), first: 1},
+];
+let mqSort = {key: 'date', dir: -1};
+function setMqSort(key) {
+  const col = MQ_COLS.find(c => c.key === key);
+  mqSort = mqSort.key === key ? {key, dir: -mqSort.dir} : {key, dir: col.first};
+  renderQuotes();
+}
+function mqCompare(a, b) {
+  const col = MQ_COLS.find(c => c.key === mqSort.key) || MQ_COLS[1];
+  const va = col.get(a), vb = col.get(b);
+  const c = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'en-AU', {numeric: true});
+  return c * mqSort.dir || lastActivity(b) - lastActivity(a);   // ties: most recently changed first
+}
+function mqHeaderHTML() {
+  return MQ_COLS.map(c => {
+    const on = mqSort.key === c.key, dirTxt = on ? (mqSort.dir === 1 ? 'ascending' : 'descending') : 'none';
+    const ind = on ? (mqSort.dir === 1 ? '▲' : '▼') : '↕';
+    return `<th${c.num ? ' class="num"' : ''} aria-sort="${dirTxt}"><button class="mq-sort${on ? ' on' : ''}" onclick="setMqSort('${c.key}')" title="Sort by ${c.label}">${c.label} <span class="ind" aria-hidden="true">${ind}</span></button></th>`;
+  }).join('') + '<th></th>';
+}
 // The status dropdown used in the list and the editor (anyone may change a status)
 function statusSelectHTML(x) {
   return `<select class="st-sel st-${x.status}" onchange="setQuoteStatus('${x.id}', this.value)" aria-label="Status of quote ${esc(x.number)}"${x.deleted ? ' disabled' : ''}>`
@@ -1365,10 +1400,10 @@ function renderQuotes() {
   $('mq-status-chips').innerHTML = [['open', 'Open'], ...STATUSES.map(s => [s.id, s.label]), ['all', 'All']]
     .map(([id, label]) => `<button class="chip${mqStatus === id ? ' active' : ''}" onclick="setMqStatus('${id}')">${label} <b>${cnt(id)}</b></button>`).join('');
   const list = pool.filter(x => mqStatus === 'all' || (mqStatus === 'open' ? OPEN_STATUSES.includes(x.status) : x.status === mqStatus))
-    .sort((a, b) => lastActivity(b) - lastActivity(a));
+    .sort(mqCompare);
   if (SHARED.ok === null) { $('mq-list').innerHTML = '<div class="empty">Loading quotes…</div>'; return; }
   $('mq-list').innerHTML = !QUOTES.length ? '<div class="empty">No quotes yet.</div>' : !list.length ? '<div class="empty">No quotes match.</div>' : `
-    <table class="mq-table"><thead><tr><th>Quote no</th><th>Date</th><th>Customer</th><th>Items</th><th class="num">Total (inc GST)</th><th>Prepared by</th><th>Status</th><th></th></tr></thead><tbody>
+    <table class="mq-table"><thead><tr>${mqHeaderHTML()}</tr></thead><tbody>
     ${list.map(x => {
       const last = (x.status_log || []).filter(e => e.status).slice(-1)[0];
       const sub = x.status === 'lost' && x.lost_reason ? esc(x.lost_reason) : last ? `${esc(memberName(last.by) || '—')} · ${fmtDate(todayISO(new Date(last.at)))}` : '';
