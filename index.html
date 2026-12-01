@@ -287,6 +287,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .name-cell{display:flex;align-items:center;min-width:0;}
 .name-cell>.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
 .badge-csq{background:#edf7ed;color:#2d7a2d;border:1px solid #9ecf9e;}
+.ms{position:relative;display:inline-block;}
+.ms-btn{width:auto;min-width:150px;text-align:left;cursor:pointer;white-space:nowrap;}
+.ms.has-sel .ms-btn{border-color:var(--lav2);color:var(--text);font-weight:600;}
+.ms-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:60;background:var(--white);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow2);padding:6px;min-width:200px;}
+.ms.open .ms-menu{display:block;}
+.ms-opt{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:0.82rem;cursor:pointer;user-select:none;}
+.ms-opt:hover{background:var(--lav);}
+.ms-opt input{accent-color:#6a4c93;cursor:pointer;}
+.ms-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.ms-n{margin-left:auto;font-size:0.72rem;color:var(--text2);}
+.ms-foot{display:flex;justify-content:space-between;border-top:1.5px solid var(--border);margin-top:4px;padding:6px 4px 2px;}
+.ms-foot button{background:none;border:none;font-family:inherit;font-size:0.75rem;font-weight:600;color:#6a4c93;cursor:pointer;padding:2px 4px;}
 .csq-filter{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:0.8rem;font-weight:500;color:var(--text2);cursor:pointer;user-select:none;white-space:nowrap;transition:all 0.14s;}
 .csq-filter:hover{border-color:#9ecf9e;}
 .csq-filter:has(input:checked){background:#edf7ed;border-color:#9ecf9e;color:#2d7a2d;font-weight:600;}
@@ -296,7 +308,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .csq-toggle.on{border-style:solid;background:#edf7ed;border-color:#9ecf9e;color:#2d7a2d;}
 /* Prospects */
 .badge-prospect{background:#fff4d6;color:#8a6100;}
-.badge-archived{background:#ececf0;color:#6b6b82;}
 .nav-count{margin-left:auto;background:#e6a817;color:#fff;border-radius:99px;font-size:0.64rem;font-weight:700;padding:1px 7px;}
 .crm-origin-note{font-size:0.74rem;color:var(--text2);}
 .crm-prospect-span{grid-column:span 2;}
@@ -603,11 +614,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
     <span id="pr-views" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="filter-btn active" data-pv="active" onclick="setProspectView('active')">Active</button>
       <button class="filter-btn" data-pv="converted" onclick="setProspectView('converted')">Converted</button>
-      <button class="filter-btn" data-pv="archived" onclick="setProspectView('archived')">Archived</button>
     </span>
     <select class="form-select" style="width:auto;min-width:160px" id="pr-member" onchange="renderProspects()"><option value="">All team members</option></select>
     <select class="form-select" style="width:auto;min-width:120px" id="pr-state" onchange="renderProspects()"><option value="">All states</option><option value="QLD">QLD</option><option value="NSW">NSW</option><option value="VIC">VIC</option></select>
     <select class="form-select" style="width:auto;min-width:150px" id="pr-industry-filter" onchange="renderProspects()"><option value="">All industries</option></select>
+    <div class="ms" id="pr-status-ms"><button type="button" class="form-select ms-btn" id="pr-status-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleMs('pr-status-ms')">All statuses</button><div class="ms-menu" id="pr-status-menu" role="group" aria-label="Filter by status"></div></div>
     <label class="csq-filter"><input type="checkbox" id="pr-csq-filter" onchange="renderProspects()">CSQ only</label>
     <input class="search-input" style="max-width:220px" type="text" id="pr-search" placeholder="🔍  Search…" oninput="renderProspects()">
     <span id="pr-count" style="font-size:0.8rem;color:var(--text2)"></span>
@@ -835,7 +846,7 @@ function _yearFill(lbl){const i=_yearFromLabel(lbl)-RAW.startYear;return YEAR_FI
 function _yearBorder(lbl){const i=_yearFromLabel(lbl)-RAW.startYear;return YEAR_BORDER[((i%YEAR_BORDER.length)+YEAR_BORDER.length)%YEAR_BORDER.length];}
 
 // ── HARDCODED TEAM ──
-const TEAM = [{"id": 1, "name": "Ben", "colour": "#b8a9de"}, {"id": 2, "name": "Harry", "colour": "#87c5ef", "active": false}, {"id": 3, "name": "Hailey", "colour": "#9ecf9e"}, {"id": 4, "name": "Peter", "colour": "#f2a0b0"}, {"id": 5, "name": "Lino", "colour": "#f9be7c"}, {"id": 6, "name": "Ellyse", "colour": "#a8d8ea"}, {"id": 7, "name": "Billy", "colour": "#f7c5e0"}, {"id": 8, "name": "Elodie", "colour": "#b5ead7"}, {"id": 9, "name": "Renee", "colour": "#c7ceea"}, {"id": 10, "name": "Justin", "colour": "#fddcb5"}, {"id": 11, "name": "Matt", "colour": "#e89ba6"}, {"id": 12, "name": "Paul", "colour": "#cdb4db"}, {"id": 13, "name": "Varun", "colour": "#a3d9d4"}, {"id": 14, "name": "Tom", "colour": "#e0b0d5", "active": false}, {"id": 15, "name": "Leigh-Ann", "colour": "#c2d59b"}, {"id": 16, "name": "Grace", "colour": "#5b9bd5"}];
+const TEAM = [{"id": 1, "name": "Ben", "colour": "#b8a9de"}, {"id": 2, "name": "Harry", "colour": "#87c5ef", "active": false}, {"id": 3, "name": "Hailey", "colour": "#9ecf9e"}, {"id": 4, "name": "Peter", "colour": "#f2a0b0"}, {"id": 5, "name": "Lino", "colour": "#f9be7c"}, {"id": 6, "name": "Ellyse", "colour": "#a8d8ea"}, {"id": 7, "name": "Billy", "colour": "#f7c5e0"}, {"id": 8, "name": "Elodie", "colour": "#b5ead7"}, {"id": 9, "name": "Renee", "colour": "#c7ceea"}, {"id": 10, "name": "Justin", "colour": "#fddcb5"}, {"id": 11, "name": "Matt", "colour": "#e89ba6"}, {"id": 12, "name": "Paul", "colour": "#cdb4db"}, {"id": 13, "name": "Varun", "colour": "#a3d9d4"}, {"id": 14, "name": "Tom", "colour": "#e0b0d5", "active": false}, {"id": 15, "name": "Leigh-Ann", "colour": "#c2d59b"}, {"id": 16, "name": "Grace", "colour": "#5b9bd5"}, {"id": 17, "name": "Marijana", "colour": "#e8c547"}];
 // Active = on the team now. Inactive members (e.g. left the company) keep all their
 // historical data and stay visible for stats/attribution, but can't take new work.
 const tmActive=()=>TEAM.filter(m=>m.active!==false);
@@ -1161,10 +1172,10 @@ function openCRM(name){
   document.getElementById('crm-name').textContent=name;
   document.getElementById('crm-back-btn').textContent='← Back to '+prevPage.charAt(0).toUpperCase()+prevPage.slice(1);
   const sLabel={lapsed:'🔴 Lapsed',dormant:'🟡 Gone Quiet',declining:'🟠 Declining Spend',new:'🌱 New Client',returning:'🔄 Returning'};const sBadge={lapsed:'badge-lapsed',dormant:'badge-dormant',declining:'badge-declining',new:'badge-new',returning:'badge-returning'};
-  const pst=prospectState(name),isPros=pst==='active'||pst==='archived';
+  const pst=prospectState(name),isPros=pst==='active';
   const origin=crm.convertedFrom||(pst==='converted'?crm.prospect:null);
   const originBy=origin&&TEAM.find(m=>m.id===origin.addedBy);
-  document.getElementById('crm-meta').innerHTML=(isPros?`<span class="badge badge-prospect">✨ Prospect</span>${pst==='archived'?'<span class="badge badge-archived">Archived</span>':''}`:'')
+  document.getElementById('crm-meta').innerHTML=(isPros?`<span class="badge badge-prospect">✨ Prospect</span>`:'')
     +(outItem?`<span class="badge ${sBadge[outItem.signal]}">${sLabel[outItem.signal]}</span>`:'')+'<span id="crm-csq-meta"></span>'+stateBadgesHTML(name)
     +(origin?`<span class="crm-origin-note">Originally added as a prospect${origin.name&&origin.name!==name?` ("${esc(origin.name)}")`:''}${originBy?' by '+esc(originBy.name):''}${origin.addedAt?' on '+fmtDate(origin.addedAt):''}</span>`:'');
   // Prospects have no booking data — swap Spend + Courses for the prospect details panel
@@ -1461,7 +1472,7 @@ function toggleCSQ(){
 // Companies reps are talking to that aren't in the booking data yet. They live in the
 // Supabase CRM blob as CRM[name].prospect, so monthly data.json uploads never touch them.
 // Lifecycle: active → converted (merged into a booked company, or booked under the same
-// name) or archived. Records are never deleted — saveCRM's merge would resurrect them.
+// name). There is no archiving (an old archived flag is ignored). Records are never deleted — saveCRM's merge would resurrect them.
 const INDUSTRIES=['Construction','Civil & Infrastructure','Electrical','Plumbing & Gas','HVAC & Refrigeration','Mining & Resources','Manufacturing','Transport & Logistics','Utilities & Energy','Government & Council','Labour Hire & Recruitment','Training & Education','Health & Community','Other'];
 const MATCH_STRONG=0.78,MATCH_SHOW=0.5;
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1474,7 +1485,7 @@ function prospectState(name){
   const p=CRM[name]?.prospect;if(!p)return null;
   if(p.mergedInto)return p.renamed?'renamed':'converted';
   if(inBookingData(name))return 'converted';
-  return p.archived?'archived':'active';
+  return 'active';
 }
 
 // Reconcile prospect fields for one company between the local and server copies (used by
@@ -1519,7 +1530,7 @@ function _buildMatchIndex(){
   const items=[],seen=new Set();
   const add=(name,kind)=>{if(seen.has(name))return;seen.add(name);const toks=_coreTokens(name),key=toks.join('');items.push({name,kind,toks,key,grams:_grams(key)});};
   RAW.clients.forEach(c=>add(c.n,'booked'));RAW.outreach.forEach(o=>add(o.n,'booked'));
-  Object.keys(CRM).forEach(k=>{const s=prospectState(k);if(s==='active'||s==='archived')add(k,'prospect');});
+  Object.keys(CRM).forEach(k=>{const s=prospectState(k);if(s==='active')add(k,'prospect');});
   const df=new Map();items.forEach(it=>new Set(it.toks).forEach(t=>df.set(t,(df.get(t)||0)+1)));
   const N=items.length,idf=t=>Math.log((N+1)/((df.get(t)||0)+0.5));
   // Bucket items by the first 3 letters of each token so a search only scores plausible names
@@ -1557,9 +1568,9 @@ function findCompanyMatches(name,opts={}){
 // One-line description of an existing company, shown under each fuzzy match
 function matchSubHTML(name){
   const ps=prospectState(name);
-  if(ps==='active'||ps==='archived'){
+  if(ps==='active'){
     const p=CRM[name].prospect,by=TEAM.find(m=>m.id===p.addedBy);
-    return `Prospect${ps==='archived'?' (archived)':''} · added by ${by?esc(by.name):'—'} ${fmtDate(p.addedAt)}`;
+    return `Prospect · added by ${by?esc(by.name):'—'} ${fmtDate(p.addedAt)}`;
   }
   const c=RAW.clients.find(x=>x.n===name),o=RAW.outreach.find(x=>x.n===name);
   const tot=c?.t||o?.t||0,l12=c?sumLast12(c.m):(o?.last12||0);
@@ -1708,11 +1719,10 @@ function renderProspectDetails(name,editing){
       <div><div class="pd-label">Phone</div><div class="pd-val">${tel}</div></div>
       <div style="grid-column:1/-1"><div class="pd-label">Email</div><div class="pd-val">${mail}</div></div>
     </div>
-    <div class="pd-foot">Added by <b>${by?esc(by.name):'—'}</b> on ${fmtDate(p.addedAt)}${p.archived?' · <span style="color:#b33050;font-weight:600">Archived</span>':''}</div>
+    <div class="pd-foot">Added by <b>${by?esc(by.name):'—'}</b> on ${fmtDate(p.addedAt)}</div>
     <div class="pd-actions">
       <button class="btn-ghost btn-sm" onclick="renderProspectDetails(crmCompany,true)">✏️ Edit details</button>
       <button class="btn-ghost btn-sm" onclick="toggleProspectLink()">🔗 Now booking? Link to booked company</button>
-      <button class="btn-ghost btn-sm" onclick="archiveProspect(${!p.archived})">${p.archived?'↩ Restore prospect':'🗄 Archive'}</button>
     </div>
     <div id="pd-link" style="display:none;margin-top:12px"><input class="search-input" style="width:100%" id="pd-link-q" placeholder="🔍  Search the booking data…" oninput="renderProspectLink()"><div id="pd-link-results" style="margin-top:8px"></div></div>`;
 }
@@ -1732,12 +1742,6 @@ function saveProspectEdit(){
   if(newName!==name){mergeProspect(name,newName,true);toast('Prospect renamed ✓');openCRM(newName);return;}
   saveCRM();toast('Prospect details saved ✓');openCRM(name);
 }
-function archiveProspect(flag){
-  const p=CRM[crmCompany]?.prospect;if(!p)return;
-  if(flag&&!confirm(`Archive "${crmCompany}"?\n\nIt will be hidden from the active Prospects list and Follow-Up Review. Call history is kept and you can restore it any time.`))return;
-  p.archived=flag;p.updatedAt=Date.now();invalidateMatchIndex();saveCRM();updateProspectNav();
-  toast(flag?'Prospect archived':'Prospect restored');openCRM(crmCompany);
-}
 function toggleProspectLink(){
   const box=document.getElementById('pd-link');const show=box.style.display==='none';box.style.display=show?'':'none';
   if(show){const q=document.getElementById('pd-link-q');q.value=crmCompany;renderProspectLink();q.focus();q.select();}
@@ -1750,6 +1754,19 @@ function renderProspectLink(){
 
 // ── Prospects page ──
 let prView='active',prSortKey='addedAt',prSortDir=-1;
+const PR_STATUSES=[['pending','Pending','#9a9ab0'],['contacted','Contacted','#1565a8'],['won','Won','#2d7a2d'],['lost','Lost','#b33050']];
+const prStatusSel=new Set();
+function toggleMs(id){const el=document.getElementById(id),open=!el.classList.contains('open');document.querySelectorAll('.ms.open').forEach(m=>{m.classList.remove('open');m.querySelector('.ms-btn')?.setAttribute('aria-expanded','false');});if(open){el.classList.add('open');el.querySelector('.ms-btn').setAttribute('aria-expanded','true');}}
+document.addEventListener('click',e=>{if(!e.target.closest('.ms'))document.querySelectorAll('.ms.open').forEach(m=>{m.classList.remove('open');m.querySelector('.ms-btn')?.setAttribute('aria-expanded','false');});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ms.open').forEach(m=>{m.classList.remove('open');m.querySelector('.ms-btn')?.setAttribute('aria-expanded','false');});});
+function setPrStatus(s,on){if(s===null)prStatusSel.clear();else if(s==='*')PR_STATUSES.forEach(x=>prStatusSel.add(x[0]));else if(on)prStatusSel.add(s);else prStatusSel.delete(s);renderProspects();}
+function renderPrStatusMenu(rows){
+  const n={};rows.forEach(r=>{const s=r.crm.status||'pending';n[s]=(n[s]||0)+1;});
+  document.getElementById('pr-status-menu').innerHTML=PR_STATUSES.map(([k,l,c])=>`<label class="ms-opt"><input type="checkbox" ${prStatusSel.has(k)?'checked':''} onchange="setPrStatus('${k}',this.checked)"><span class="ms-dot" style="background:${c}"></span>${l}<span class="ms-n">${n[k]||0}</span></label>`).join('')+'<div class="ms-foot"><button type="button" onclick="setPrStatus(\'*\')">Select all</button><button type="button" onclick="setPrStatus(null)">Clear</button></div>';
+  const sel=PR_STATUSES.filter(x=>prStatusSel.has(x[0])).map(x=>x[1]);
+  document.getElementById('pr-status-btn').textContent=!sel.length||sel.length===PR_STATUSES.length?'All statuses':sel.length<=2?sel.join(', '):sel.length+' statuses';
+  document.getElementById('pr-status-ms').classList.toggle('has-sel',sel.length>0&&sel.length<PR_STATUSES.length);
+}
 function setProspectView(v){prView=v;renderProspects();}
 function sortProspects(k){if(prSortKey===k)prSortDir*=-1;else{prSortKey=k;prSortDir=(k==='n'||k==='industry'||k==='fu')?1:-1;}renderProspects();}
 function renderProspects(){
@@ -1758,18 +1775,20 @@ function renderProspects(){
     const logs=tc.callLog||[];
     return{n:k,target,st,p,crm:tc,industry:p.industry||'',addedAt:p.addedAt||'',last:logs.filter(l=>l.outcome)[0],fu:logs.filter(l=>l.followup&&!l.followupDone)[0]?.followup||''};
   }).filter(r=>r.st!=='renamed');
-  const counts={active:0,converted:0,archived:0};rows.forEach(r=>counts[r.st]++);
+  const counts={active:0,converted:0};rows.forEach(r=>counts[r.st]++);
   document.querySelectorAll('#pr-views .filter-btn').forEach(b=>{const v=b.dataset.pv;b.classList.toggle('active',v===prView);b.textContent=v.charAt(0).toUpperCase()+v.slice(1)+` (${counts[v]})`;});
   const msel=document.getElementById('pr-member'),mcur=msel.value;
   msel.innerHTML='<option value="">All team members</option><option value="unassigned"'+(mcur==='unassigned'?' selected':'')+'>— Unassigned —</option>'+TEAM.map(m=>`<option value="${m.id}"${mcur==m.id?' selected':''}>${tmName(m)}</option>`).join('');
   const isel=document.getElementById('pr-industry-filter'),icur=isel.value;
   isel.innerHTML='<option value="">All industries</option>'+INDUSTRIES.map(i=>`<option${icur===i?' selected':''}>${i}</option>`).join('');
   const mf=msel.value,sf=document.getElementById('pr-state').value,inf=isel.value,q=document.getElementById('pr-search').value.toLowerCase(),csq=csqOnly('pr-csq-filter');
+  renderPrStatusMenu(rows.filter(r=>r.st===prView));
   const list=rows.filter(r=>{
     if(r.st!==prView)return false;
     if(mf==='unassigned'?assigneesOf(r.crm).length:mf&&!isAssignedTo(r.crm,mf))return false;
     if(sf&&!(r.p.states||[]).includes(sf))return false;
     if(inf&&r.industry!==inf)return false;
+    if(prStatusSel.size&&!prStatusSel.has(r.crm.status||'pending'))return false;
     if(csq&&!isCSQ(r.target))return false;
     if(q&&!(r.n+' '+r.target+' '+(r.p.contact?.name||'')).toLowerCase().includes(q))return false;
     return true;
@@ -1863,7 +1882,6 @@ function setFuFilter(f,btn){fuFilter=f;document.querySelectorAll('.outreach-filt
 function renderFollowUps(){
   const allFu=[];
   Object.entries(CRM).forEach(([company,crm])=>{
-    if(prospectState(company)==='archived')return;
     const logsWithFu=(crm.callLog||[]).filter(l=>l.followup&&!l.followupDone);
     if(!logsWithFu.length)return;
     const latest=logsWithFu[0];
