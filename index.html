@@ -106,6 +106,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .badge-declining{background:#fddcb5;color:#a05c00;}
 .badge-new{background:#edf7ed;color:#2d7a2d;}
 .badge-returning{background:#ece8f7;color:#5a4a8a;}
+.badge-oneoff{background:#ececf0;color:#5c5c70;}
 .state-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:0.68rem;font-weight:700;letter-spacing:0.02em;margin-right:4px;white-space:nowrap;}
 .state-badge.s-QLD{background:#f6e0e6;color:#9c2a47;}
 .state-badge.s-NSW{background:#e3f0fb;color:#1565a8;}
@@ -120,6 +121,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .filter-btn.f-declining.active{background:#a05c00;border-color:#a05c00;}
 .filter-btn.f-new.active{background:#2d7a2d;border-color:#2d7a2d;}
 .filter-btn.f-returning.active{background:#7B68C8;border-color:#7B68C8;}
+.filter-btn.f-oneoff.active{background:#6b6b82;border-color:#6b6b82;}
 .out-table-wrap{background:var(--white);border-radius:var(--radius2);border:1.5px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
 .out-table{width:100%;border-collapse:collapse;font-size:0.81rem;}
 .out-table th{background:var(--lav);padding:11px 14px;text-align:left;font-weight:600;font-size:0.72rem;color:var(--text);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1.5px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
@@ -478,11 +480,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
     <input class="search-input" style="max-width:240px" type="text" id="out-search" placeholder="🔍  Search company…" oninput="filterOutreach()">
   </div>
   <div class="outreach-kpi-row">
-    <div class="kpi-card kpi-overdue" style="border-left:4px solid #c0392b"><div class="kpi-label">🔴 Lapsed</div><div class="kpi-value" id="out-kpi-lapsed">—</div><div class="kpi-sub">$2K+ in prior 12 mo, $0 in last 12</div></div>
-    <div class="kpi-card kpi-today" style="border-left:4px solid #e6a817"><div class="kpi-label">🟡 Gone Quiet</div><div class="kpi-value" id="out-kpi-dormant">—</div><div class="kpi-sub">Active in prior 12 mo, silent last 3</div></div>
-    <div class="kpi-card kpi-declining" style="border-left:4px solid #e67e22"><div class="kpi-label">🟠 Declining Spend</div><div class="kpi-value" id="out-kpi-declining">—</div><div class="kpi-sub">Last 6 mo down 50%+ vs prior 6</div></div>
+    <div class="kpi-card kpi-overdue" style="border-left:4px solid #c0392b"><div class="kpi-label">🔴 Lapsed</div><div class="kpi-value" id="out-kpi-lapsed">—</div><div class="kpi-sub" title="Not shown if they already have a future booking">$2K+ in prior 12 mo, $0 in last 12</div></div>
+    <div class="kpi-card kpi-today" style="border-left:4px solid #e6a817"><div class="kpi-label">🟡 Gone Quiet</div><div class="kpi-value" id="out-kpi-dormant">—</div><div class="kpi-sub" title="Spent something in the 12 months before the last 3, and $0 in the last 3 (current month included). Not shown if they already have a future booking.">Active in the 12 mo before, $0 in last 3</div></div>
+    <div class="kpi-card kpi-declining" style="border-left:4px solid #e67e22"><div class="kpi-label">🟠 Declining Spend</div><div class="kpi-value" id="out-kpi-declining">—</div><div class="kpi-sub" title="Still spending, but the last 6 months are under half of the 6 before. Not shown if they already have a future booking.">Still spending, last 6 mo down 50%+</div></div>
     <div class="kpi-card kpi-new" style="border-left:4px solid #2d7a2d"><div class="kpi-label">🌱 New Client</div><div class="kpi-value" id="out-kpi-new">—</div><div class="kpi-sub">First spend this year, none before</div></div>
     <div class="kpi-card kpi-returning" style="border-left:4px solid #7B68C8"><div class="kpi-label">🔄 Returning</div><div class="kpi-value" id="out-kpi-returning">—</div><div class="kpi-sub">Active 2yrs ago, silent last yr, back this yr</div></div>
+    <div class="kpi-card kpi-oneoff" style="border-left:4px solid #9a9ab0"><div class="kpi-label">⚪ One-offs</div><div class="kpi-value" id="out-kpi-oneoff">—</div><div class="kpi-sub" title="Spent under $2K in the prior 12 months and nothing in the 15 months since. Not shown if they already have a future booking.">Under $2K in prior 12 mo, nothing since</div></div>
   </div>
   <div class="outreach-filters">
     <button class="filter-btn" onclick="setOutFilter('clients',this)" title="Every company — booked clients and active prospects, not just outreach targets">All Clients</button>
@@ -492,6 +495,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
     <button class="filter-btn f-declining" onclick="setOutFilter('declining',this)">🟠 Declining</button>
     <button class="filter-btn f-new" onclick="setOutFilter('new',this)">🌱 New</button>
     <button class="filter-btn f-returning" onclick="setOutFilter('returning',this)">🔄 Returning</button>
+    <button class="filter-btn f-oneoff" onclick="setOutFilter('oneoff',this)">⚪ One-offs</button>
     <select class="form-select" style="width:auto;min-width:160px" id="out-member-filter" onchange="applyOutFilter()">
       <option value="">All team members</option>
     </select>
@@ -1102,7 +1106,7 @@ function showCourseList(){document.getElementById('courselist-browse').style.dis
 // ── OUTREACH ──
 let outreachInit=false,outFilter='all',outSearch='',outFiltered=[],outPage=0,outSortKey='priority',outSortDir=-1;
 const OUT_PER=50;
-function initOutreach(){outreachInit=true;const cnt=s=>RAW.outreach.filter(o=>o.signal===s).length+' companies';document.getElementById('out-kpi-lapsed').textContent=cnt('lapsed');document.getElementById('out-kpi-dormant').textContent=cnt('dormant');document.getElementById('out-kpi-declining').textContent=cnt('declining');document.getElementById('out-kpi-new').textContent=cnt('new');document.getElementById('out-kpi-returning').textContent=cnt('returning');applyOutFilter();}
+function initOutreach(){outreachInit=true;const cnt=s=>RAW.outreach.filter(o=>o.signal===s).length+' companies';document.getElementById('out-kpi-lapsed').textContent=cnt('lapsed');document.getElementById('out-kpi-dormant').textContent=cnt('dormant');document.getElementById('out-kpi-declining').textContent=cnt('declining');document.getElementById('out-kpi-new').textContent=cnt('new');document.getElementById('out-kpi-returning').textContent=cnt('returning');document.getElementById('out-kpi-oneoff').textContent=cnt('oneoff');applyOutFilter();}
 function setOutFilter(f,btn){outFilter=f;outPage=0;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyOutFilter();}
 function filterOutreach(){outSearch=document.getElementById('out-search').value.toLowerCase();outPage=0;applyOutFilter();}
 function sortOut(key){if(outSortKey===key)outSortDir*=-1;else{outSortKey=key;outSortDir=-1;}outPage=0;applyOutFilter();}
@@ -1141,8 +1145,8 @@ function allClientRows(){
 }
 function renderOutreach(){
   const start=outPage*OUT_PER,slice=outFiltered.slice(start,start+OUT_PER);
-  const sLabel={lapsed:'🔴 Lapsed',dormant:'🟡 Gone Quiet',declining:'🟠 Declining',new:'🌱 New Client',returning:'🔄 Returning',prospect:'✨ Prospect'};
-  const sBadge={lapsed:'badge-lapsed',dormant:'badge-dormant',declining:'badge-declining',new:'badge-new',returning:'badge-returning',prospect:'badge-prospect'};
+  const sLabel={lapsed:'🔴 Lapsed',dormant:'🟡 Gone Quiet',declining:'🟠 Declining',new:'🌱 New Client',returning:'🔄 Returning',oneoff:'⚪ One-off',prospect:'✨ Prospect'};
+  const sBadge={lapsed:'badge-lapsed',dormant:'badge-dormant',declining:'badge-declining',new:'badge-new',returning:'badge-returning',oneoff:'badge-oneoff',prospect:'badge-prospect'};
   const dash='<span style="color:var(--text2);font-size:0.78rem">—</span>';
   document.getElementById('out-tbody').innerHTML=slice.map(o=>{
     const crm=CRM[o.n]||{};const isPros=o.signal==='prospect';
@@ -1171,7 +1175,7 @@ function openCRM(name){
   const total=client?.t||outItem?.t||0;
   document.getElementById('crm-name').textContent=name;
   document.getElementById('crm-back-btn').textContent='← Back to '+prevPage.charAt(0).toUpperCase()+prevPage.slice(1);
-  const sLabel={lapsed:'🔴 Lapsed',dormant:'🟡 Gone Quiet',declining:'🟠 Declining Spend',new:'🌱 New Client',returning:'🔄 Returning'};const sBadge={lapsed:'badge-lapsed',dormant:'badge-dormant',declining:'badge-declining',new:'badge-new',returning:'badge-returning'};
+  const sLabel={lapsed:'🔴 Lapsed',dormant:'🟡 Gone Quiet',declining:'🟠 Declining Spend',new:'🌱 New Client',returning:'🔄 Returning',oneoff:'⚪ One-off'};const sBadge={lapsed:'badge-lapsed',dormant:'badge-dormant',declining:'badge-declining',new:'badge-new',returning:'badge-returning',oneoff:'badge-oneoff'};
   const pst=prospectState(name),isPros=pst==='active';
   const origin=crm.convertedFrom||(pst==='converted'?crm.prospect:null);
   const originBy=origin&&TEAM.find(m=>m.id===origin.addedBy);
